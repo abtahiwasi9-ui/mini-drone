@@ -1,0 +1,146 @@
+--- a/flix/config.h
++++ b/flix/config.h
+@@ -62,6 +62,21 @@
+ 		motorPins[MOT_FL] = 15;
+ 	#endif
+ 
++	#ifdef CONFIG_IDF_TARGET_ESP32C3
++		// Abtahi's mini drone: XIAO ESP32C3 + MPU-6500 over SPI
++		imuModel = 1; // MPU-6500
++		imuSckPin = 6;   // D4, gyro SCL
++		imuMosiPin = 7;  // D5, gyro SDA
++		imuMisoPin = 20; // D7, gyro AD0
++		imuCsPin = 21;   // D6, gyro NCS
++		imuRotation = Vector(0, 0, -PI / 2); // gyro X (mounting holes) points right, Y points to the USB end
++		// The motors ended up on mirrored corners, so left and right are swapped here
++		motorPins[MOT_FL] = 3;  // D1, white/black, counterclockwise
++		motorPins[MOT_FR] = 4;  // D2, red/black, clockwise
++		motorPins[MOT_RL] = 5;  // D3, red/black, clockwise
++		motorPins[MOT_RR] = 10; // D10, white/black, counterclockwise
++	#endif
++
+ 	#ifdef RGB_BUILTIN
+ 		// all boards with built-in RGB LED
+ 		ledType = 1; // WS2812
+--- a/flix/control.ino
++++ b/flix/control.ino
+@@ -27,13 +27,17 @@
+ PID yawPID(3);
+ Vector maxRate(radians(360), radians(360), radians(360));
+ float tiltMax = radians(30);
++float landSpeed = 0.5; // how fast to sink when the stick is released in flight, m/s (0 - feature disabled)
+ int flightModes[] = {STAB, STAB, STAB}; // map for rc mode switch
+ 
++extern Vector acc;
++extern float dt;
+ extern const int MOT_RL, MOT_RR, MOT_FR, MOT_FL;
+ extern float controlRoll, controlPitch, controlThrottle, controlYaw, controlMode;
+ 
+ void control() {
+ 	interpretControls();
++	softLanding();
+ 	failsafe();
+ 	controlAttitude();
+ 	controlRates();
+@@ -75,6 +79,75 @@
+ 	}
+ }
+ 
++// Sink gently instead of falling when the throttle stick is released in flight.
++// Hover power is measured in flight: the accelerometer shows thrust relative to weight.
++// The sink speed is a short-term estimate from the accelerometer, there is no height sensor.
++// Disarming (left stick fully left at zero throttle) still stops the motors immediately.
++void softLanding() {
++	static bool flying = false, touchdown = false;
++	static float accZ = 1, thrustLag = 0; // both smoothed equally, so they can be compared
++	static float hoverThrust = 0, speed = 0, landingTime = 0, contactTime = 0, output = 0;
++
++	float k = constrain(dt / 0.1f, 0.0f, 1.0f);
++	accZ += k * (acc.z / ONE_G - accZ);
++
++	if (!armed || landSpeed <= 0) {
++		flying = false;
++		return;
++	}
++	if (mode != STAB) return;
++
++	if (!flying) {
++		if (controlThrottle < 0.25) return; // not taking off
++		flying = true;
++		touchdown = false;
++		hoverThrust = thrustLag = speed = landingTime = contactTime = output = 0;
++	}
++
++	// Estimate vertical speed, slowly forgetting the errors
++	speed += (acc.z - ONE_G) * dt - speed * dt / (landingTime > 0 ? 3.0f : 1.0f);
++
++	// Power for sinking at the wanted speed. Always below hover power and decreasing, so it always comes down
++	if (!touchdown) {
++		float power = constrain(1 - 0.35f * (landSpeed + speed), 0.75f, 0.97f);
++		output = hoverThrust * power * (1 - 0.05f * landingTime);
++	}
++
++	if (controlThrottle >= output) { // the pilot is flying
++		thrustLag += k * (controlThrottle - thrustLag);
++		hoverThrust += constrain(dt / 0.3f, 0.0f, 1.0f) * (thrustLag / constrain(accZ, 0.5f, 2.0f) - hoverThrust);
++		hoverThrust = constrain(hoverThrust, 0.0f, 0.8f);
++		landingTime = contactTime = 0;
++		touchdown = false;
++		return;
++	}
++
++	landingTime += dt;
++	thrustLag += k * (output - thrustLag);
++
++	Vector up = Quaternion::rotateVector(Vector(0, 0, 1), attitude);
++	if (up.z < cos(radians(50))) { // tipped over, stop pushing
++		flying = false;
++		return;
++	}
++
++	// Touchdown: a bump, or the ground is carrying part of the weight
++	if (landingTime > 0.3f) {
++		if (accZ > 1.15f) touchdown = true;
++		if (accZ - thrustLag / hoverThrust > 0.12f) contactTime += dt; else contactTime = 0;
++		if (contactTime > 0.15f || landingTime > 8) touchdown = true;
++	}
++
++	if (touchdown) {
++		output -= 0.6f * dt; // spin down to idle
++		if (output < 0.1f) {
++			flying = false;
++			return;
++		}
++	}
++	thrustTarget = output;
++}
++
+ void controlAttitude() {
+ 	if (!armed || attitudeTarget.invalid() || thrustTarget < 0.1) return; // skip attitude control
+ 
+@@ -116,10 +189,11 @@
+ 		return;
+ 	}
+ 
+-	motors[MOT_FL] = thrustTarget + torqueTarget.x - torqueTarget.y + torqueTarget.z;
+-	motors[MOT_FR] = thrustTarget - torqueTarget.x - torqueTarget.y - torqueTarget.z;
+-	motors[MOT_RL] = thrustTarget + torqueTarget.x + torqueTarget.y - torqueTarget.z;
+-	motors[MOT_RR] = thrustTarget - torqueTarget.x + torqueTarget.y + torqueTarget.z;
++	// Yaw signs are flipped from standard Flix: on this drone FL and RR spin counterclockwise, FR and RL clockwise
++	motors[MOT_FL] = thrustTarget + torqueTarget.x - torqueTarget.y - torqueTarget.z;
++	motors[MOT_FR] = thrustTarget - torqueTarget.x - torqueTarget.y + torqueTarget.z;
++	motors[MOT_RL] = thrustTarget + torqueTarget.x + torqueTarget.y + torqueTarget.z;
++	motors[MOT_RR] = thrustTarget - torqueTarget.x + torqueTarget.y - torqueTarget.z;
+ 
+ 	desaturate(); // prioritize angle control over thrust control
+ }
+--- a/flix/parameters.ino
++++ b/flix/parameters.ino
+@@ -41,6 +41,7 @@
+ 	{"CTL_ATT_P_P", &pitchPID.p},
+ 	{"CTL_ATT_Y_P", &yawPID.p},
+ 	{"CTL_ATT_MAX", &tiltMax},
++	{"CTL_LAND", &landSpeed},
+ 	{"CTL_FLT_MODE_0", &flightModes[0]},
+ 	{"CTL_FLT_MODE_1", &flightModes[1]},
+ 	{"CTL_FLT_MODE_2", &flightModes[2]},
