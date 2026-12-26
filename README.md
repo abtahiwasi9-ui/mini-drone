@@ -1,12 +1,12 @@
 # Mini drone, built from scratch
 
-A 64 g quadcopter I built in ten days: hand-soldered power board, 3D-printed frame, open-source flight software that I adapted to my own hardware. First hover on December 25, 2026.
+A 69 g quadcopter I built in ten days: hand-soldered power board, 3D-printed frame, open-source flight software that I adapted to my own hardware. First hover on December 25, 2026.
 
 ![The finished drone](photos/01-finished-drone.jpg)
 
 | | |
 |---|---|
-| Weight | About 64 g with battery |
+| Weight | 69 g with battery |
 | Flight computer | Seeed Studio XIAO ESP32-C3 |
 | Motion sensor | GY-6500 (MPU-6500) gyroscope and accelerometer, over SPI |
 | Motors | 4x 8520 coreless, 75 mm props |
@@ -24,17 +24,44 @@ The gyro tells the XIAO how the drone is tilting. The XIAO compares that with wh
 
 **Budget.** I set a limit of $110. The main parts came to $106.28 before tax ([full list](#parts-and-cost)).
 
-**Thrust and weight.** Before settling on the motors, I estimated the drone's weight and compared it with the thrust the motors could make. Then I weighed the parts as they came in.
+**Weight.** I added up what I had on the scale and the listed weights of the parts that hadn't arrived yet.
+
+| Part | Weight |
+|---|---|
+| Board, motors, props and connector (on the scale) | 36 g |
+| Flight computer (from the listing) | 10 g |
+| Battery (from the listing) | 12 g |
+| First frame and tray (on the scale) | 6 g |
+| **Estimate** | **64 g** |
+| **Finished drone** | **69 g** |
+
+The finished drone came out 5 g over the estimate. The stronger v4.1 frame is heavier than the first one, and the estimate didn't include all the wire, glue and zip ties.
+
+| First parts: 36 g | Finished: 69 g |
+|---|---|
+| ![Weighing the first parts](photos/05-weighing-the-parts.jpg) | ![Weighing the finished drone](photos/14-final-weight.jpg) |
+
+**Thrust.** I estimated the thrust of each motor and prop with the static thrust equation:
+
+```
+T = Ct x rho x n^2 x D^4
+
+Ct  = 0.04          thrust coefficient (assumed)
+rho = 1.225 kg/m^3  air density
+n   = 30,500 rpm / 60 = 508.33 turns per second (assumed speed under load)
+D   = 0.075 m       prop diameter
+
+T   = 0.04 x 1.225 x 508.33^2 x 0.075^4
+    = 0.40 N, or about 41 g per motor
+```
 
 | | |
 |---|---|
-| Finished weight | About 64 g |
-| Thrust from all four motors | About 120 g (estimated, not measured) |
-| Thrust-to-weight ratio | About 1.9 to 1 |
+| Four motors | About 163 g of thrust |
+| Finished weight | 69 g |
+| Thrust-to-weight ratio | About 2.4 to 1 |
 
-A drone needs more than 1 to 1 just to leave the ground, and the extra is what lets it climb and correct itself.
-
-![Weighing the parts](photos/05-weighing-the-parts.jpg)
+This is a calculation, not a measurement. The thrust coefficient and motor speed are assumptions, so the real thrust could be lower. A drone needs more than 1 to 1 to leave the ground, and the extra is what lets it climb and correct itself.
 
 **Simulation.** While the parts were in the mail, I built the circuit in Tinkered, an online simulator, and tested the layout there before soldering anything. The simulator didn't have my exact parts, so an IRLZ44N MOSFET and an MPU-6050 gyro stood in for the real ones.
 
@@ -42,9 +69,9 @@ A drone needs more than 1 to 1 just to leave the ground, and the extra is what l
 |---|---|
 | ![Breadboard circuit in the simulator](photos/simulator-breadboard.png) | ![Schematic of the circuit](photos/simulator-schematic.png) |
 
-**Drawing.** After the first CAD model, I drew the drone by hand from the top, right and front to work out how everything would stack.
+**Orthographic drawing.** After the first CAD model, while I waited for parts, I drew the top, right and front views by hand to work out how everything would stack. I learned orthographic drawing in FSE 100, an engineering class at ASU.
 
-![Hand-drawn top, right and front views](photos/orthographic-drawing.png)
+![Orthographic drawing: top, right and front views](photos/orthographic-drawing.png)
 
 **The board layout changed once I had the real parts.** The first plan is on the left. The final one, which I soldered, is on the right.
 
@@ -185,4 +212,4 @@ There is no battery gauge. The voltage fell to 2.7 V, the XIAO shut off, and the
 
 - [Flix](https://github.com/okalachev/flix) by Oleg Kalachev is the flight software this project builds on. The files in `firmware/` are modified copies of his work.
 - A friend printed the frames and suggested the rounded joints.
-- I used Claude (AI) as an engineering assistant for the CAD models, the firmware changes, the flight data analysis and debugging. I did the circuit simulation, drawing, soldering, assembly, testing and flying.
+- I used Claude (AI) as an engineering assistant for the CAD models, the firmware changes, the flight data analysis and debugging. I did the weight and thrust estimates, circuit simulation, orthographic drawing, soldering, assembly, testing and flying.
