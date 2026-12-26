@@ -20,6 +20,40 @@ A 64 g quadcopter I built in ten days: hand-soldered power board, 3D-printed fra
 
 The gyro tells the XIAO how the drone is tilting. The XIAO compares that with what the pilot is asking for, then speeds up or slows down each motor to correct it. The XIAO can't power a motor directly, so each one is switched by a MOSFET on the power board.
 
+## Planning
+
+**Practicing before the parts arrived.** While I waited for the order, I practiced the wiring in Tinkered, an online circuit simulator. It uses a normal breadboard, so it needed its own layout.
+
+![Breadboard plan for the simulator](photos/tinkered-breadboard-plan.png)
+
+**The board layout changed once I had the real parts.** The first plan is on the left. The final one, which I soldered, is on the right.
+
+| First plan | Final plan |
+|---|---|
+| ![First soldering plan](photos/board-first-plan.png) | ![Final soldering plan](photos/board-soldering-steps.png) |
+
+**The first printed frame (v3)**, showing how it flies and how it prints. The thin, open legs are the part that later broke.
+
+![Frame v3, flying and printing](photos/cad-v3-how-it-flies-and-prints.png)
+
+## Parts and cost
+
+| Part | What I used | Price |
+|---|---|---|
+| Batteries and USB charger | Blomiky 1S 3.8 V 450 mAh LiPo, 4 pack | $26.99 |
+| Motors and props | YoungRC 8520 coreless motors with 75 mm props | $13.99 |
+| Flight computer | Seeed Studio XIAO ESP32-C3, pre-soldered | $10.99 |
+| Gyroscope | EC Buying GY-6500 (MPU-6500) | $9.99 |
+| Board | ElectroCookie solderable breadboards, 5 + 1 mini | $8.89 |
+| MOSFET adapters | Cermant SOT23-6 to DIP, 20 pack | $8.49 |
+| MOSFETs | Bridgold AO3400, 100 pack | $7.99 |
+| Diodes | Yetaida 1N5819, 100 pack | $6.99 |
+| Battery connectors | Dirvcp JST-PH 2.0 cables, 20 pack | $6.99 |
+| Resistors | California JOS 10k, 100 pack | $4.97 |
+| **Total** | | **$106.28** |
+
+These are the Amazon prices from December 2026, before tax. Most came in packs, so there are plenty of spares. It doesn't include the 22 AWG wire, M2 screws, foam tape, zip ties or the frame, which a friend printed.
+
 ## The build
 
 **Power board.** The MOSFETs are about 3 mm wide, so I soldered each one to an adapter first and tested it with a multimeter before it went on the board.
