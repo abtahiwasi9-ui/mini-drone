@@ -211,4 +211,4 @@ There is no battery gauge. The voltage fell to 2.7 V, the XIAO shut off, and the
 ## Credits
 
 - [Flix](https://github.com/okalachev/flix) by Oleg Kalachev is the flight software this project builds on. The files in `firmware/` are modified copies of his work.
-- I used Claude (AI) as an engineering assistant for the firmware changes, the flight data analysis and debugging. I did the CAD modleing, weight and thrust estimates, circuit simulation and planning, orthographic drawing, soldering, assembly, testing and flying.
+- I used Claude (AI) as an engineering assistant for the CAD, the firmware changes, the flight data analysis and debugging. I did the weight and thrust estimates, circuit simulation, orthographic drawing, soldering, assembly, testing and flying.
