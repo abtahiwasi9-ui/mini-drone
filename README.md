@@ -22,9 +22,29 @@ The gyro tells the XIAO how the drone is tilting. The XIAO compares that with wh
 
 ## Planning
 
-**Practicing before the parts arrived.** While I waited for the order, I practiced the wiring in Tinkered, an online circuit simulator. It uses a normal breadboard, so it needed its own layout.
+**Budget.** I set a limit of $110. The main parts came to $106.28 before tax ([full list](#parts-and-cost)).
 
-![Breadboard plan for the simulator](photos/tinkered-breadboard-plan.png)
+**Thrust and weight.** Before settling on the motors, I estimated the drone's weight and compared it with the thrust the motors could make. Then I weighed the parts as they came in.
+
+| | |
+|---|---|
+| Finished weight | About 64 g |
+| Thrust from all four motors | About 120 g (estimated, not measured) |
+| Thrust-to-weight ratio | About 1.9 to 1 |
+
+A drone needs more than 1 to 1 just to leave the ground, and the extra is what lets it climb and correct itself.
+
+![Weighing the parts](photos/05-weighing-the-parts.jpg)
+
+**Simulation.** While the parts were in the mail, I built the circuit in Tinkered, an online simulator, and tested the layout there before soldering anything. The simulator didn't have my exact parts, so an IRLZ44N MOSFET and an MPU-6050 gyro stood in for the real ones.
+
+| Circuit in the simulator | Schematic |
+|---|---|
+| ![Breadboard circuit in the simulator](photos/simulator-breadboard.png) | ![Schematic of the circuit](photos/simulator-schematic.png) |
+
+**Drawing.** After the first CAD model, I drew the drone by hand from the top, right and front to work out how everything would stack.
+
+![Hand-drawn top, right and front views](photos/orthographic-drawing.png)
 
 **The board layout changed once I had the real parts.** The first plan is on the left. The final one, which I soldered, is on the right.
 
@@ -165,4 +185,4 @@ There is no battery gauge. The voltage fell to 2.7 V, the XIAO shut off, and the
 
 - [Flix](https://github.com/okalachev/flix) by Oleg Kalachev is the flight software this project builds on. The files in `firmware/` are modified copies of his work.
 - A friend printed the frames and suggested the rounded joints.
-- I used Claude (AI) as an engineering assistant for the CAD models, the firmware changes, the flight data analysis and debugging. I did the soldering, assembly, testing and flying.
+- I used Claude (AI) as an engineering assistant for the CAD models, the firmware changes, the flight data analysis and debugging. I did the circuit simulation, drawing, soldering, assembly, testing and flying.
