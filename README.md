@@ -48,7 +48,7 @@ T = Ct x rho x n^2 x D^4
 
 Ct  = 0.04          thrust coefficient (assumed)
 rho = 1.225 kg/m^3  air density
-n   = 30,500 rpm / 60 = 508.33 turns per second (assumed speed under load)
+n   = 30,500 rpm / 60 = 508.33 turns per second (listed speed under load)
 D   = 0.075 m       prop diameter
 
 T   = 0.04 x 1.225 x 508.33^2 x 0.075^4
@@ -211,5 +211,4 @@ There is no battery gauge. The voltage fell to 2.7 V, the XIAO shut off, and the
 ## Credits
 
 - [Flix](https://github.com/okalachev/flix) by Oleg Kalachev is the flight software this project builds on. The files in `firmware/` are modified copies of his work.
-- A friend printed the frames and suggested the rounded joints.
-- I used Claude (AI) as an engineering assistant for the CAD models, the firmware changes, the flight data analysis and debugging. I did the weight and thrust estimates, circuit simulation, orthographic drawing, soldering, assembly, testing and flying.
+- I used Claude (AI) as an engineering assistant for the firmware changes, the flight data analysis and debugging. I did the CAD modleing, weight and thrust estimates, circuit simulation and planning, orthographic drawing, soldering, assembly, testing and flying.
