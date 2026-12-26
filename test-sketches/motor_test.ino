@@ -1,9 +1,9 @@
 // Mini drone motor test for the XIAO ESP32-C3
-// Spins motors 1 to 4 one at a time, so you can check the wiring.
-//
-// TAKE THE PROPS OFF before running this on the real drone.
+// Spins motors 1 to 4 one at a time
+//Written by Abtahi Wasi assited by Claude
+// Formated, Debugged and Noted by Claude
 
-// These are GPIO numbers. The label printed on the XIAO is in the comment.
+
 const int MOTOR_PIN[4] = {
   3,    // motor 1 = D1
   4,    // motor 2 = D2
