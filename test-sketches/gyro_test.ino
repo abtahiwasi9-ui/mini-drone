@@ -1,5 +1,7 @@
 // Gyro test for the MPU-6500 (GY-6500), wired the same way as in the drone (SPI)
 // Works on a regular ESP32 and on the XIAO ESP32-C3. It picks the right pins by itself.
+//Written by Abtahi Wasi assited by Claude
+// Formated and Debugged by Claude
 
 #include <SPI.h>
 
