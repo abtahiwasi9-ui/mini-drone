@@ -123,6 +123,8 @@ These are the Amazon prices from December 2026, before tax. Most came in packs, 
 | Rear left | D3 | Clockwise |
 | Rear right | D10 | Counterclockwise |
 
+![The finished drone from above](photos/15-top-view.jpg)
+
 ## What went wrong, and how it got fixed
 
 ### 1. The first printed frame broke
